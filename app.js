@@ -206,7 +206,7 @@ function Admin({ S }) {
 const Sel = ({ v, o, on }) => html`<select value=${v} onChange=${e => on(e.target.value)}><option value="">—</option>${o.map(x => html`<option key=${x.v ?? x} value=${x.v ?? x}>${x.l ?? x}</option>`)}</select>`;
 function Upload({ S }) {
   const { C } = S, [q, setQ] = useState([]), [msg, setMsg] = useState(""), a = useRef(), b = useRef();
-  const add = fl => setQ(x => [...x, ...[...fl].map(f => ({ f, ...parse(f.webkitRelativePath || f.name, C) }))]);
+  const add = fl => { const rows = [...fl].map(f => ({ f, ...parse(f.webkitRelativePath || f.name, C) })); setQ(x => [...x, ...rows]); };
   const set = (i, k, v) => setQ(x => x.map((r, j) => j === i ? { ...r, [k]: v, ...(k === "year" ? { subject: "" } : {}) } : r));
   const ok = r => { const c = C.categories.find(x => x.id === r.category); return c && (c.flat || (r.year && r.subject)); };
   const go = async () => {
