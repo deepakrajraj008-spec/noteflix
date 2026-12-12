@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "dependencies": { "@upstash/blob": "0.0.14", "jose": "5.9.6" } }

@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner() {   // super-admin: same email(s) as ADMINS in config.js
+      return signedIn() && request.auth.token.email_verified && request.auth.token.email in ['deepakrajraj008@gmail.com'];
+    }
+    function admin() {   // owner, or anyone added in Admin settings → Admins
+      return owner() || (signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.token.email)));
+    }
+    match /admins/{email} { allow get: if signedIn(); allow list: if admin(); allow write: if owner(); }
+    match /users/{uid}   { allow read: if signedIn() && (request.auth.uid == uid || admin()); allow write: if signedIn() && request.auth.uid == uid; }
+    match /{coll}/{id}   { allow read: if signedIn() && (coll == 'files' || coll == 'config'); allow write: if admin() && (coll == 'files' || coll == 'config'); }
+  }
+}
